@@ -1,0 +1,23 @@
+{
+  "name": "shadowarena",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "dev": "vite",
+    "build": "node compile.mjs && vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fhevm/solidity": "^0.13.4",
+    "@zama-fhe/relayer-sdk": "^0.4.5",
+    "ethers": "^6.17.0",
+    "playwright-core": "^1.66.0",
+    "solc": "^0.8.30",
+    "vite": "^8.4.2"
+  }
+}
