@@ -1,0 +1,5 @@
+# Vite serves public/arena.png at /arena.png. A repo-root publish keeps it under /public.
+[[redirects]]
+  from = "/arena.png"
+  to = "/public/arena.png"
+  status = 200
