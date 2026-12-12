@@ -13,4 +13,5 @@ const result=JSON.parse(solc.compile(JSON.stringify({language:'Solidity',sources
 if(!result.contracts?.['ArenaRemix.sol']?.Arena.evm)throw Error(result.errors.map(e=>e.formattedMessage).join('\n'))
 fs.writeFileSync('ArenaRemix.sol',flat)
 for(const f of ['kms_lib_bg.wasm','tfhe_bg.wasm']) fs.renameSync('public/sdk/'+f,'public/'+f)
+fs.copyFileSync('public/sdk/workerHelpers.js','public/workerHelpers.js')
 

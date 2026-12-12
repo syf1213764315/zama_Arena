@@ -1,5 +1,12 @@
-# Vite serves public/arena.png at /arena.png. A repo-root publish keeps it under /public.
-[[redirects]]
-  from = "/arena.png"
-  to = "/public/arena.png"
-  status = 200
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
