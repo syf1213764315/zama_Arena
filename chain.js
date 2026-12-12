@@ -52,7 +52,11 @@ export async function connect(room){
  await (await c.play(key,r,...x.handles,x.inputProof,await fee())).wait()
  }else if(next==='Verify and settle'&&ready.every(Boolean)){
  const d=await (await instance()).publicDecrypt([...handles])
- await (await c.settle(key,d.abiEncodedClearValues,d.decryptionProof,await fee())).wait()
+ try{await (await c.settle(key,d.abiEncodedClearValues,d.decryptionProof,await fee())).wait()}
+ catch(e){
+  const [, , roundNow, readyNow]=await c.state(key)
+  if(!(roundNow>r || !readyNow.every(Boolean)))throw e
+ }
  }
  ;[players,hp,r,ready]=await c.state(key)
  side=players.indexOf(user)

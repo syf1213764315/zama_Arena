@@ -68,7 +68,7 @@ go.onclick=async()=>{
  }catch(e){
  $('status').textContent=old
  if(action===join)online=null
- popup('Chain action did not finish',String(e.shortMessage||e.message).slice(0,240))
+ popup('Chain action did not finish',String(e.reason||e.shortMessage||e.message).slice(0,240))
  }finally{
  scene.classList.remove('busy')
  room.disabled=!!online
