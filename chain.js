@@ -5,7 +5,15 @@ export async function connect(room){
 
 
  if(!window.ethereum)throw Error('A browser wallet is required')
- const p=new BrowserProvider(window.ethereum)
+ const eth=window.ethereum
+ await eth.request({method:'eth_requestAccounts'})
+ if(BigInt(await eth.request({method:'eth_chainId'}))!==11155111n){
+  const sepolia={chainId:'0xaa36a7',chainName:'Sepolia',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://rpc.sepolia.org'],blockExplorerUrls:['https://sepolia.etherscan.io']}
+  try{await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:sepolia.chainId}]})}
+  catch(e){if(e.code!==4902)throw e
+   await eth.request({method:'wallet_addEthereumChain',params:[sepolia]})}
+ }
+ const p=new BrowserProvider(eth)
  if((await p.getNetwork()).chainId!==11155111n)throw Error('Switch to Sepolia')
  const signer=await p.getSigner(),user=await signer.getAddress()
 
