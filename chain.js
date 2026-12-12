@@ -1,9 +1,9 @@
 import {BrowserProvider,Contract,id} from 'ethers'
 import artifact from './arena.json'
 export const addr='0xe8375D457e980715900f9A58c11026f3Bf50913A'
-export async function connect(room){
-
-
+let wallet
+async function session(){
+ if(wallet)return wallet
  if(!window.ethereum)throw Error('A browser wallet is required')
  const eth=window.ethereum
  await eth.request({method:'eth_requestAccounts'})
@@ -16,11 +16,8 @@ export async function connect(room){
  const p=new BrowserProvider(eth)
  if((await p.getNetwork()).chainId!==11155111n)throw Error('Switch to Sepolia')
  const signer=await p.getSigner(),user=await signer.getAddress()
-
- if(!room)throw Error('No room selected')
  if(!/^0x[a-fA-F0-9]{40}$/.test(addr)||await p.getCode(addr)==='0x')throw Error('Invalid address, or no contract code on Sepolia')
- const key=id(room),c=new Contract(addr,artifact.abi,signer)
- let next='',sdk,lastRound
+ let sdk
  async function fee(){
   const f=await p.getFeeData(),floor=10n*10n**9n
   const tip=f.maxPriorityFeePerGas??floor
@@ -39,6 +36,14 @@ export async function connect(room){
  }
  return sdk
  }
+ wallet={signer,user,fee,instance}
+ return wallet
+}
+export async function connect(room){
+ const {signer,user,fee,instance}=await session()
+ if(!room)throw Error('No room selected')
+ const key=id(room),c=new Contract(addr,artifact.abi,signer)
+ let next='',lastRound
  return {async step(m){
  let [players,hp,r,ready,handles]=await c.state(key)
  let side=players.indexOf(user)

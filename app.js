@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), dlg=document.querySelector('dialog')
 const names=['Berry Bunny','Star Cat'], defaults=()=>[50,30,20]
-const encrypt='Encrypt move', settle='Verify and settle', join='Connect wallet and join'
-let hp,m,r,over,online,side,busy=false
+const encrypt='Encrypt move', settle='Verify and settle', join='Connect wallet and join', rejoin='Join room'
+let hp,m,r,over,online,side,account,busy=false
 function popup(t,b,label='Got it'){
  $('title').textContent=t;$('body').textContent=b;$('ok').textContent=label;dlg.showModal()
 }
@@ -28,10 +28,10 @@ function reset(){
  inputs.forEach(el=>el.disabled=false);online=null;over=false;room.value='';hp=[200,200];m=defaults();r=1
  room.disabled=false
  $('hits').replaceChildren()
- $('log').textContent='Use the same room name. The first player to join is Berry Bunny.'
- $('turn').textContent='Ethereum Sepolia · Waiting to connect'
+ $('log').textContent=account?'Wallet stays connected. Enter a new room name.':'Use the same room name. The first player to join is Berry Bunny.'
+ $('turn').textContent=account?'Ethereum Sepolia · '+account.slice(0,6)+'…'+account.slice(-4):'Ethereum Sepolia · Waiting to connect'
  $('status').textContent='🌸 Spring meadow'
- go.textContent=join
+ go.textContent=account?rejoin:join
  draw()
 }
 function clash(d){
@@ -59,15 +59,16 @@ go.onclick=async()=>{
  if(r!==prior)m=defaults()
  over=r>7||hp.includes(0)
  draw()
+ account=s.user
  $('turn').textContent=names[side]+' · '+s.user.slice(0,6)+'…'+s.user.slice(-4)
  $('status').textContent=over?(hp[0]===hp[1]?'Draw!':'🏆 '+names[+(hp[1]>hp[0])]+' wins!'):room.value.trim()+' · '+names[side]
  go.textContent=over?'Play another room':s.action
  if(prior+1===r)clash(prev.map((v,i)=>v-hp[i]))
- else if(action===join)$('log').textContent='Joined the room. After both moves are in, either player can verify and settle.'
+ else if(action===join||action===rejoin)$('log').textContent='Joined the room. After both moves are in, either player can verify and settle.'
  if(over)popup($('status').textContent,'Final HP  '+hp.join(' : '),'View result')
  }catch(e){
  $('status').textContent=old
- if(action===join)online=null
+ if(action===join||action===rejoin)online=null
  popup('Chain action did not finish',String(e.reason||e.shortMessage||e.message).slice(0,240))
  }finally{
  scene.classList.remove('busy')
